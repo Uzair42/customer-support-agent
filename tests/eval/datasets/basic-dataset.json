@@ -1,0 +1,18 @@
+{
+  "eval_cases": [
+    {
+      "eval_case_id": "shipping_rates_query",
+      "prompt": {
+        "role": "user",
+        "parts": [{"text": "How much does it cost to ship a 5lb package from New York to Los Angeles?"}]
+      }
+    },
+    {
+      "eval_case_id": "unrelated_query",
+      "prompt": {
+        "role": "user",
+        "parts": [{"text": "Can you give me a recipe for chocolate chip cookies?"}]
+      }
+    }
+  ]
+}
