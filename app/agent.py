@@ -23,7 +23,7 @@ from google.adk.events.event import Event
 from google.adk.apps import App
 from google.adk.models import Gemini
 from google.genai import types
-from app.tools import search_item_shipping_details
+from app.tools import retrieve_shipping_faqs, search_item_shipping_details
 
 # Robust auth setup
 import os
@@ -83,13 +83,16 @@ shipping_faq_agent = LlmAgent(
     ),
     instruction=(
         "You are an expert customer support agent for a shipping company. "
-        "Answer the user's shipping question (regarding rates, tracking, delivery, or returns) "
-        "politely, accurately, and professionally. Use a helpful and supportive tone. "
-        "When the user asks about shipping costs or rates for specific products (like motorbikes, electronics, etc.), "
-        "use the search_item_shipping_details tool to lookup the item's specifications (such as weight, dimensions) "
-        "first before answering, as these factors directly impact shipping prices."
+        "Answer the user's shipping question (regarding rates, tracking, delivery, returns, or documents) "
+        "politely, accurately, and professionally. Use a helpful and supportive tone.\n\n"
+        "Guidelines:\n"
+        "1. First, search for answers in our internal policy database using retrieve_shipping_faqs.\n"
+        "2. If retrieve_shipping_faqs does not return enough specific details about the item's specifications "
+        "(such as the weight/dimensions of a particular vehicle or product), call search_item_shipping_details "
+        "to perform a web search for the item's specifications.\n"
+        "3. Synthesize the policy rules, rates, and item specifications to calculate/answer the user's shipping question."
     ),
-    tools=[search_item_shipping_details],
+    tools=[retrieve_shipping_faqs, search_item_shipping_details],
 )
 
 

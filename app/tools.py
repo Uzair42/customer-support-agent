@@ -63,3 +63,67 @@ def search_item_shipping_details(query: str) -> dict:
         }
     except Exception as e:
         return {"status": "error", "message": f"Search failed: {e!s}"}
+
+
+def retrieve_shipping_faqs(query: str) -> dict:
+    """Searches the local database of shipping policies, FAQ answers, rates, regulations, and vehicle requirements.
+
+    Args:
+        query: The user query or keywords to search for (e.g. 'Karachi to Jeddah shipping rates', 'personal documents').
+
+    Returns:
+        A dictionary containing relevant matching FAQ sections.
+    """
+    import json
+    import os
+
+    try:
+        base_dir = os.path.dirname(os.path.abspath(__file__))
+        db_path = os.path.join(base_dir, "shipping_faqs.json")
+
+        if not os.path.exists(db_path):
+            return {
+                "status": "error",
+                "message": f"FAQ database file not found at {db_path}",
+            }
+
+        with open(db_path, encoding="utf-8") as f:
+            faqs = json.load(f)
+
+        query_tokens = [w.lower() for w in re.findall(r"\w+", query)]
+        if not query_tokens:
+            return {
+                "status": "no_results",
+                "message": "Search query was empty or invalid.",
+            }
+
+        scored_results = []
+        for faq in faqs:
+            score = 0
+            title = faq.get("title", "").lower()
+            content = faq.get("content", "").lower()
+            keywords = [kw.lower() for kw in faq.get("keywords", [])]
+
+            for token in query_tokens:
+                if token in title:
+                    score += 3
+                if any(token == kw or token in kw for kw in keywords):
+                    score += 2
+                if token in content:
+                    score += 1
+
+            if score > 0:
+                scored_results.append((score, faq))
+
+        scored_results.sort(key=lambda x: x[0], reverse=True)
+        results = [doc for _, doc in scored_results[:3]]
+
+        if results:
+            return {"status": "success", "results": results}
+
+        return {
+            "status": "no_results",
+            "message": "No matching policies or FAQs found in local database. Please use the web search fallback.",
+        }
+    except Exception as e:
+        return {"status": "error", "message": f"Retrieval failed: {e!s}"}
